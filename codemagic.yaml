@@ -1,0 +1,74 @@
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      groups:
+        - appstore_credentials
+      flutter: 3.47.7
+      xcode: 26.6
+      vars:
+        TEAM_ID: LHZA667C6K
+        BUNDLE_ID: com.wsfcrazylfe.dshgo
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.wsfcrazylfe.dshgo
+    cache:
+      cache_paths:
+        - ~/.pub-cache
+        - $HOME/Library/Caches/dsh-ios-engine
+    scripts:
+      - name: Show the toolchain
+        script: |
+          sw_vers
+          xcodebuild -version
+          flutter --version
+          python3 --version
+      - name: Install the iSH build tools
+        script: |
+          brew install llvm lld
+          python3 -m venv "$HOME/ish-tools"
+          "$HOME/ish-tools/bin/pip" install meson==1.7.2 ninja==1.11.1.4
+          echo "$HOME/ish-tools/bin" >> "$CM_ENV"
+          echo "$(brew --prefix llvm)/bin" >> "$CM_ENV"
+          echo "$(brew --prefix lld)/bin" >> "$CM_ENV"
+      - name: Prepare the engine
+        script: |
+          python3 --version
+          bash tooling/ios/prepare-engine.sh
+          ls -la app/ios/Engine
+      - name: Resolve dependencies
+        script: |
+          python3 app/tool/l10n_merge.py --no-gen
+          cd app
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+      - name: Set up code signing
+        script: |
+          xcode-project use-profiles
+      - name: Build the phone runner library
+        script: |
+          bash tooling/ios/build-phone-self-runner.sh
+      - name: Flutter configuration
+        script: |
+          cd app
+          flutter build ios --release --no-codesign --config-only
+      - name: Set the build number
+        script: |
+          cd app/ios/Flutter
+          sed -i '' "s/^FLUTTER_BUILD_NUMBER=.*/FLUTTER_BUILD_NUMBER=$BUILD_NUMBER/" Generated.xcconfig
+          grep -E '^FLUTTER_BUILD_(NAME|NUMBER)=' Generated.xcconfig
+      - name: Build IPA
+        script: |
+          cd app
+          xcode-project build-ipa --workspace ios/Runner.xcworkspace --scheme Runner
+    artifacts:
+      - app/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
