@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>DSHCompanionAccessGroup</key>
-	<string>$(AppIdentifierPrefix)io.github.ccch1mneyyy.dshgo.companion-widget</string>
+	<string>$(AppIdentifierPrefix)com.wsfcrazylfe.dshgo</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
