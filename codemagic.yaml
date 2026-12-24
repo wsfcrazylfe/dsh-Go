@@ -74,6 +74,17 @@ workflows:
           cd app/ios/Flutter
           sed -i '' "s/^FLUTTER_BUILD_NUMBER=.*/FLUTTER_BUILD_NUMBER=$BUILD_NUMBER/" Generated.xcconfig
           grep -E '^FLUTTER_BUILD_(NAME|NUMBER)=' Generated.xcconfig
+      - name: Strip shebangs from bundled scripts
+        script: |
+          # App Store validation treats files that start with #! as code objects that must be signed.
+          # These helpers are always run through python3/node, so drop the shebang line before archiving.
+          files=$(grep -rl '^#!' app/assets runtime/agent-host 2>/dev/null || true)
+          echo "$files"
+          for f in $files; do
+            sed -i '' '1{/^#!/d;}' "$f"
+          done
+          find app/assets -type f -perm -u+x -exec chmod u-x {} +
+          echo "remaining shebang files:"; grep -rl '^#!' app/assets runtime/agent-host 2>/dev/null | wc -l
       - name: Build IPA
         script: |
           cd app
