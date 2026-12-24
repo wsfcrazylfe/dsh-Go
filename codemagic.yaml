@@ -11,9 +11,9 @@ workflows:
       vars:
         TEAM_ID: LHZA667C6K
         BUNDLE_ID: com.wsfcrazylfe.dshgo
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.wsfcrazylfe.dshgo
+        EXT_SHARE: com.wsfcrazylfe.dshgo.ShareExtension
+        EXT_WIDGET: com.wsfcrazylfe.dshgo.CompanionWidget
+        EXT_PHONE: com.wsfcrazylfe.dshgo.PhoneRunner
     cache:
       cache_paths:
         - ~/.pub-cache
@@ -44,9 +44,17 @@ workflows:
           cd app
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-      - name: Set up code signing
+      - name: Set up keychain
+        script: keychain initialize
+      - name: Fetch signing files
         script: |
-          xcode-project use-profiles
+          for id in "$BUNDLE_ID" "$EXT_SHARE" "$EXT_WIDGET" "$EXT_PHONE"; do
+            app-store-connect fetch-signing-files "$id" --type IOS_APP_STORE --create
+          done
+      - name: Set up signing certificates
+        script: keychain add-certificates
+      - name: Apply code signing settings
+        script: xcode-project use-profiles
       - name: Build the phone runner library
         script: |
           bash tooling/ios/build-phone-self-runner.sh
