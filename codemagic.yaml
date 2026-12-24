@@ -78,13 +78,13 @@ workflows:
         script: |
           # App Store validation treats files that start with #! as code objects that must be signed.
           # These helpers are always run through python3/node, so drop the shebang line before archiving.
-          files=$(grep -rl '^#!' app/assets runtime/agent-host 2>/dev/null || true)
+          files=$(grep -rIl '^#!' app/assets runtime/agent-host 2>/dev/null | grep -E '\.(py|js|mjs|cjs|sh)$' || true)
           echo "$files"
           for f in $files; do
-            sed -i '' '1{/^#!/d;}' "$f"
+            sed -i '' '1{/^#!/d;}' "$f" || true
           done
           find app/assets -type f -perm -u+x -exec chmod u-x {} +
-          echo "remaining shebang files:"; grep -rl '^#!' app/assets runtime/agent-host 2>/dev/null | wc -l
+          echo "remaining shebang files:"; (grep -rIl '^#!' app/assets runtime/agent-host 2>/dev/null | grep -E '\.(py|js|mjs|cjs|sh)$' || true) | wc -l
       - name: Build IPA
         script: |
           cd app
