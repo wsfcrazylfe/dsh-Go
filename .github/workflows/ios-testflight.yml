@@ -22,10 +22,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-testflight-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}
-  cancel-in-progress: false
-
 jobs:
   testflight:
     runs-on: ${{ inputs.runner || 'macos-26' }}
