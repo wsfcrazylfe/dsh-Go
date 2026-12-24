@@ -39,7 +39,7 @@ workflows:
           echo "PATH=$HOME/.cargo/bin:$HOME/ish-tools/bin:$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH" >> "$CM_ENV"
           export PATH="$HOME/.cargo/bin:$PATH"
           rustup --version
-          cargo --version
+          cd tooling/ios/phone-self-runner && rustup toolchain install && cargo --version
       - name: Prepare the engine
         script: |
           python3 --version
