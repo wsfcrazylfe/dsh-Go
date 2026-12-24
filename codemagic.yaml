@@ -18,6 +18,7 @@ workflows:
       cache_paths:
         - ~/.pub-cache
         - $HOME/Library/Caches/dsh-ios-engine
+        - ~/.cargo
     scripts:
       - name: Show the toolchain
         script: |
@@ -30,9 +31,15 @@ workflows:
           brew install llvm lld
           python3 -m venv "$HOME/ish-tools"
           "$HOME/ish-tools/bin/pip" install meson==1.7.2 ninja==1.11.1.4
-          echo "$HOME/ish-tools/bin" >> "$CM_ENV"
-          echo "$(brew --prefix llvm)/bin" >> "$CM_ENV"
-          echo "$(brew --prefix lld)/bin" >> "$CM_ENV"
+          echo "PATH=$HOME/ish-tools/bin:$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH" >> "$CM_ENV"
+      - name: Install Rust toolchain
+        script: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$HOME/rustup-init.sh"
+          sh "$HOME/rustup-init.sh" -y --profile minimal --default-toolchain none
+          echo "PATH=$HOME/.cargo/bin:$HOME/ish-tools/bin:$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH" >> "$CM_ENV"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup --version
+          cargo --version
       - name: Prepare the engine
         script: |
           python3 --version
