@@ -11,13 +11,10 @@ on:
         required: false
         type: string
       runner:
-        description: Runner label to queue on
+        description: Runner label to queue on (macos-26 = GitHub-hosted)
         required: false
-        type: choice
+        type: string
         default: macos-26
-        options:
-          - macos-26
-          - xcode-27
 
 permissions:
   contents: read
