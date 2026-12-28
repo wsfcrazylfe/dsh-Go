@@ -83,12 +83,26 @@ workflows:
           for f in $files; do
             sed -i '' '1{/^#!/d;}' "$f" || true
           done
-          find app/assets -type f -perm -u+x -exec chmod u-x {} +
+          find app/assets -type f -exec chmod a-x {} +
           echo "remaining shebang files:"; (grep -rIl '^#!' app/assets runtime/agent-host 2>/dev/null | grep -E '\.(py|js|mjs|cjs|sh)$' || true) | wc -l
       - name: Build IPA
         script: |
           cd app
           xcode-project build-ipa --workspace ios/Runner.xcworkspace --scheme Runner
+      - name: Inspect the IPA for unsigned scripts
+        script: |
+          cd app/build/ios/ipa
+          ls -la
+          CHECK=$(mktemp -d)
+          unzip -q dsh_app.ipa -d "$CHECK"
+          echo "--- shebang files left inside the ipa:"
+          grep -rIl '^#!' "$CHECK" 2>/dev/null | head -20
+          echo "--- pet-theme files:"
+          find "$CHECK" -path "*pet-theme*" -type f -exec ls -l {} \;
+          echo "--- first bytes:"
+          for f in $(find "$CHECK" -path "*pet-theme*" -name "*.py"); do
+            printf '%s: ' "$f"; head -c 24 "$f" | cat -v; echo
+          done
     artifacts:
       - app/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
