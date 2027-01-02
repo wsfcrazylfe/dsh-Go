@@ -4,6 +4,9 @@
 # someone who only uses remote hosts doesn't pay for 90 MB of Node.
 set -eu
 
+# Xcode Cloud: tool paths written by app/ios/ci_scripts/ci_post_clone.sh
+if [ -f "$HOME/dsh-ios-env.sh" ]; then . "$HOME/dsh-ios-env.sh"; fi
+
 ROOT="$(cd "$SRCROOT/../.." && pwd)"
 ENGINE="$ROOT/app/ios/Engine"
 if [ ! -f "$ENGINE/.ready" ]; then
